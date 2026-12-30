@@ -8,12 +8,17 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.View;
 import android.webkit.WebView;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.getcapacitor.BridgeActivity;
 
@@ -54,7 +59,28 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        // Android 15 draws apps edge to edge: pad the page clear of the status
+        // bar, navigation bar, camera cutout and keyboard
+        View content = findViewById(android.R.id.content);
+        content.setBackgroundColor(0xFF0F172A);
+        ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
+            Insets b = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                | WindowInsetsCompat.Type.displayCutout()
+                | WindowInsetsCompat.Type.ime());
+            v.setPadding(b.left, b.top, b.right, b.bottom);
+            return WindowInsetsCompat.CONSUMED;
+        });
+        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
+            .setAppearanceLightStatusBars(false);
+        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
+            .setAppearanceLightNavigationBars(false);
+
         WebView wv = webView();
+        if (wv != null) {
+            // The page is laid out for its own font sizes; the system font
+            // scale made labels overflow onto the tile buttons
+            wv.getSettings().setTextZoom(100);
+        }
         if (wv != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             // Keep the page's renderer at high priority when the app is in the background
             wv.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
