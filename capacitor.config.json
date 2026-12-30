@@ -1,0 +1,14 @@
+{
+  "appId": "org.amateurwire.app",
+  "appName": "AmateurWire",
+  "webDir": "www",
+  "android": {
+    "appendUserAgent": "AmateurWireApp",
+    "allowMixedContent": false,
+    "captureInput": true
+  },
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": ["*"]
+  }
+}
